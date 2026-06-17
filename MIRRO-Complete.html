@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f0f1e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MIRRO">
+    <title>MIRRO - Premium Telegram Mini App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            --font-display: 'Playfair Display', serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            background: linear-gradient(135deg, #09090f 0%, #0f0f1e 100%);
+            color: #f0f0f0;
+            overflow-x: hidden;
+            font-family: var(--font-sans);
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(38, 96, 244, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(38, 96, 244, 0.3);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(38, 96, 244, 0.6);
+        }
+
+        /* Premium glass effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-dark {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(38, 96, 244, 0.2);
+        }
+
+        /* Floating effect */
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Glow effect */
+        .glow-primary {
+            box-shadow: 0 0 30px rgba(38, 96, 244, 0.3);
+        }
+
+        .glow-primary-lg {
+            box-shadow: 0 0 60px rgba(38, 96, 244, 0.4);
+        }
+
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(135deg, #2660f4 0%, #f4e326 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(38, 96, 244, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(38, 96, 244, 0.6); }
+        }
+
+        @keyframes stroke {
+            0% { stroke-dashoffset: 1000; }
+            100% { stroke-dashoffset: 0; }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .animate-slide-up {
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .animate-glow-pulse {
+            animation: glowPulse 2s ease-in-out infinite;
+        }
+
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .pulse-blink {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Tab content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .gradient-btn {
+            background: linear-gradient(135deg, #2660f4, #f4e326);
+            color: white;
+            font-weight: bold;
+        }
+
+        .gradient-btn:hover {
+            box-shadow: 0 0 40px rgba(38, 96, 244, 0.6);
+        }
+
+        .card-gradient {
+            background: linear-gradient(135deg, rgba(38, 96, 244, 0.1), rgba(109, 40, 217, 0.1));
+            border: 1px solid rgba(38, 96, 244, 0.3);
+        }
+
+        .time-display {
+            font-family: 'Courier New', monospace;
+        }
+
+        .time-separator {
+            animation: pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+<body>
+    <div id="app" class="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-black">
+        <!-- Splash Screen -->
+        <div id="splashScreen" class="fixed inset-0 flex items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-black z-50">
+            <div class="absolute inset-0 overflow-hidden">
+                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-blue-600 rounded-full blur-3xl opacity-20 animate-glow-pulse"></div>
+            </div>
+            <div class="relative z-10 flex flex-col items-center justify-center">
+                <svg viewBox="0 0 400 150" class="w-80 h-32 mb-8 animate-fade-in" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="mirroGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" style="stop-color:#2660f4;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#f4e326;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <text x="200" y="100" text-anchor="middle" class="text-5xl font-bold" 
+                        style="fill: none; stroke: url(#mirroGradient); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; font-size: 80px; font-weight: bold; animation: stroke 2s ease-in-out forwards; stroke-dasharray: 1000;">
+                        MIRRO
+                    </text>
+                </svg>
+                <h2 class="text-sm md:text-base text-gray-400 font-light tracking-widest uppercase animate-slide-up" style="animation-delay: 1.5s;">
+                    Award-Winning Design Studio
+                </h2>
+                <div class="mt-12 flex items-center gap-1 animate-slide-up" style="animation-delay: 2s;">
+                    <div class="w-1.5 h-1.5 bg-blue-600 rounded-full pulse-blink"></div>
+                    <div class="w-1.5 h-1.5 bg-blue-600 rounded-full pulse-blink" style="animation-delay: 0.2s;"></div>
+                    <div class="w-1.5 h-1.5 bg-blue-600 rounded-full pulse-blink" style="animation-delay: 0.4s;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main App -->
+        <div id="mainApp" class="pb-20" style="display: none;">
+            <!-- Header -->
+            <div class="sticky top-0 z-40 border-b border-blue-600/20 bg-slate-950/80 backdrop-blur-xl">
+                <div class="max-w-6xl mx-auto px-4 py-6">
+                    <h1 class="text-4xl font-bold gradient-text mb-2">🎨 MIRRO Studio</h1>
+                    <p class="text-gray-400 text-sm">Premium Telegram Mini App - Multi-Tab Experience</p>
+                </div>
+            </div>
+
+            <!-- Content Container -->
+            <div class="max-w-6xl mx-auto px-4 py-8">
+                
+                <!-- HOME TAB -->
+                <div id="homeTab" class="tab-content active space-y-8">
+                    <!-- Hero Section -->
+                    <div class="text-center space-y-4 pt-8 animate-fade-in">
+                        <h2 class="text-5xl md:text-6xl font-bold gradient-text">MIRRO</h2>
+                        <p class="text-2xl text-gray-300">Award-Winning Graphic Design Studio</p>
+                        <p class="text-lg text-gray-400">Crafting visual excellence through innovation and creativity</p>
+                    </div>
+
+                    <!-- CTA Button -->
+                    <button onclick="switchTab('orderTab')" class="w-full py-4 rounded-2xl gradient-btn text-lg shadow-lg hover:shadow-2xl transition-all">
+                        🚀 Start Your Project
+                    </button>
+
+                    <!-- Features Grid -->
+                    <div class="grid grid-cols-3 gap-4 mt-12">
+                        <div class="bg-gradient-to-br from-blue-600/20 to-purple-600/20 rounded-xl p-4 text-center border border-blue-600/30 float-animation">
+                            <span class="text-3xl">⚡</span>
+                        </div>
+                        <div class="bg-gradient-to-br from-blue-600/20 to-purple-600/20 rounded-xl p-4 text-center border border-blue-600/30 float-animation" style="animation-delay: 0.2s;">
+                            <span class="text-3xl">✨</span>
+                        </div>
+                        <div class="bg-gradient-to-br from-blue-600/20 to-purple-600/20 rounded-xl p-4 text-center border border-blue-600/30 float-animation" style="animation-delay: 0.4s;">
+                            <span class="text-3xl">🎯</span>
+                        </div>
+                    </div>
+
+                    <!-- Language Switch -->
+                    <div class="mt-8 text-center">
+                        <button onclick="toggleLanguage()" class="px-6 py-2 rounded-lg bg-blue-600/20 border border-blue-600/30 text-blue-400 font-medium text-sm hover:bg-blue-600/30 transition-all">
+                            🌐 <span id="langBtn">Switch to Persian</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PORTFOLIO TAB -->
+                <div id="portfolioTab" class="tab-content space-y-6 pt-8">
+                    <h2 class="text-3xl font-bold gradient-text">📦 Our Services</h2>
+                    <div class="grid grid-cols-2 gap-4">
+                        <a href="https://t.me/mirro_portfolio" target="_blank" class="card-gradient rounded-2xl p-6 border hover:border-blue-600/60 transition-all cursor-pointer hover:scale-105">
+                            <span class="text-4xl">🎨</span>
+                            <h3 class="text-lg font-semibold text-gray-100 text-center mt-4">Branding</h3>
+                        </a>
+                        <a href="https://t.me/mirro_portfolio" target="_blank" class="card-gradient rounded-2xl p-6 border hover:border-blue-600/60 transition-all cursor-pointer hover:scale-105">
+                            <span class="text-4xl">📦</span>
+                            <h3 class="text-lg font-semibold text-gray-100 text-center mt-4">Packaging</h3>
+                        </a>
+                        <a href="https://t.me/mirro_portfolio" target="_blank" class="card-gradient rounded-2xl p-6 border hover:border-blue-600/60 transition-all cursor-pointer hover:scale-105">
+                            <span class="text-4xl">💻</span>
+                            <h3 class="text-lg font-semibold text-gray-100 text-center mt-4">Digital Design</h3>
+                        </a>
+                        <a href="https://t.me/mirro_portfolio" target="_blank" class="card-gradient rounded-2xl p-6 border hover:border-blue-600/60 transition-all cursor-pointer hover:scale-105">
+                            <span class="text-4xl">🎬</span>
+                            <h3 class="text-lg font-semibold text-gray-100 text-center mt-4">Motion</h3>
+                        </a>
+                        <a href="https://t.me/mirro_portfolio" target="_blank" class="card-gradient rounded-2xl p-6 border hover:border-blue-600/60 transition-all cursor-pointer hover:scale-105">
+                            <span class="text-4xl">✏️</span>
+                            <h3 class="text-lg font-semibold text-gray-100 text-center mt-4">Illustration</h3>
+                        </a>
+                        <a href="https://t.me/mirro_portfolio" target="_blank" class="card-gradient rounded-2xl p-6 border hover:border-blue-600/60 transition-all cursor-pointer hover:scale-105">
+                            <span class="text-4xl">🎯</span>
+                            <h3 class="text-lg font-semibold text-gray-100 text-center mt-4">UI/UX</h3>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- ORDER TAB -->
+                <div id="orderTab" class="tab-content space-y-6 pt-8">
+                    <h2 class="text-3xl font-bold gradient-text">📝 Create Your Brief</h2>
+                    
+                    <!-- Progress Bar -->
+                    <div class="flex gap-1 mb-8">
+                        <div id="prog1" class="h-1 flex-1 rounded-full bg-gradient-to-r from-blue-600 to-yellow-500"></div>
+                        <div id="prog2" class="h-1 flex-1 rounded-full bg-gray-700"></div>
+                        <div id="prog3" class="h-1 flex-1 rounded-full bg-gray-700"></div>
+                        <div id="prog4" class="h-1 flex-1 rounded-full bg-gray-700"></div>
+                        <div id="prog5" class="h-1 flex-1 rounded-full bg-gray-700"></div>
+                        <div id="prog6" class="h-1 flex-1 rounded-full bg-gray-700"></div>
+                    </div>
+
+                    <!-- Step 1 -->
+                    <div id="step1" class="step-content space-y-3">
+                        <h3 class="text-lg font-semibold text-gray-100">What type of project?</h3>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="selectStep('projectType', this)" class="p-3 rounded-xl bg-gray-800 text-gray-200 hover:bg-gray-700 font-medium transition-all" data-value="branding">🎨 Branding</button>
+                            <button onclick="selectStep('projectType', this)" class="p-3 rounded-xl bg-gray-800 text-gray-200 hover:bg-gray-700 font-medium transition-all" data-value="packaging">📦 Packaging</button>
+                            <button onclick="selectStep('projectType', this)" class="p-3 rounded-xl bg-gray-800 text-gray-200 hover:bg-gray-700 font-medium transition-all" data-value="digital">💻 Digital</button>
+                            <button onclick="selectStep('projectType', this)" class="p-3 rounded-xl bg-gray-800 text-gray-200 hover:bg-gray-700 font-medium transition-all" data-value="illustration">✏️ Illustration</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div id="step2" class="step-content space-y-3" style="display: none;">
+                        <h3 class="text-lg font-semibold text-gray-100">Describe your project</h3>
+                        <textarea id="description" placeholder="Tell us about your vision..." class="w-full bg-gray-800 text-gray-100 rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-blue-600 resize-none" rows="5"></textarea>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div id="step3" class="step-content space-y-3" style="display: none;">
+                        <h3 class="text-lg font-semibold text-gray-100">References & Links</h3>
+                        <textarea id="links" placeholder="Add portfolio links, reference links, IDs..." class="w-full bg-gray-800 text-gray-100 rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-blue-600 resize-none" rows="4"></textarea>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div id="step4" class="step-content space-y-3" style="display: none;">
+                        <h3 class="text-lg font-semibold text-gray-100">Design Style</h3>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="selectStep('style', this)" class="p-3 rounded-xl bg-gray-800 text-gray-200 hover:bg-gray-700 font-medium transition-all" data-value="minimalist">Minimalist</button>
+                            <button onclick="selectStep('style', this)" class="p-3 rounded-xl bg-gray-800 text-gray-200 hover:bg-gray-700 font-medium transition-all" data-value="bold">Bold</button>
+                            <button onclick="selectStep('style', this)" class="p-3 rounded-xl bg-gray-800 text-gray-200 hover:bg-gray-700 font-medium transition-all" data-value="elegant">Elegant</button>
+                            <button onclick="selectStep('style', this)" class="p-3 rounded-xl bg-gray-800 text-gray-200 hover:bg-gray-700 font-medium transition-all" data-value="playful">Playful</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 5 -->
+                    <div id="step5" class="step-content space-y-3" style="display: none;">
+                        <h3 class="text-lg font-semibold text-gray-100">Budget & Deadline</h3>
+                        <input type="text" id="budget" placeholder="e.g., $1000 - $5000" class="w-full bg-gray-800 text-gray-100 rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        <input type="text" id="deadline" placeholder="e.g., 2 weeks" class="w-full bg-gray-800 text-gray-100 rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        <select id="priority" class="w-full bg-gray-800 text-gray-100 rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                            <option value="low">Low Priority</option>
+                            <option value="medium" selected>Medium Priority</option>
+                            <option value="high">High Priority</option>
+                        </select>
+                    </div>
+
+                    <!-- Step 6 - Review -->
+                    <div id="step6" class="step-content space-y-3" style="display: none;">
+                        <h3 class="text-lg font-semibold text-gray-100">Review Your Brief</h3>
+                        <div class="bg-gray-800/50 rounded-xl p-4 space-y-2 text-sm text-gray-300">
+                            <p><span class="text-blue-400">📌 Type:</span> <span id="reviewType">-</span></p>
+                            <p><span class="text-blue-400">📝 Description:</span> <span id="reviewDesc">-</span></p>
+                            <p><span class="text-blue-400">🎨 Style:</span> <span id="reviewStyle">-</span></p>
+                            <p><span class="text-blue-400">💰 Budget:</span> <span id="reviewBudget">-</span></p>
+                            <p><span class="text-blue-400">📅 Deadline:</span> <span id="reviewDeadline">-</span></p>
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="flex gap-3 mt-8">
+                        <button id="backBtn" onclick="previousStep()" class="flex-1 py-3 rounded-xl bg-gray-800 text-gray-100 font-medium hover:bg-gray-700 transition-colors" style="display: none;">← Back</button>
+                        <button id="nextBtn" onclick="nextStep()" class="flex-1 py-3 rounded-xl gradient-btn font-semibold hover:shadow-lg transition-all">Next →</button>
+                    </div>
+                </div>
+
+                <!-- COLLABORATIONS TAB -->
+                <div id="collaborationsTab" class="tab-content space-y-8 pt-8">
+                    <h2 class="text-3xl font-bold gradient-text">🤝 Our Network</h2>
+                    
+                    <!-- Clients -->
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-100 mb-4">👥 Clients</h3>
+                        <div class="space-y-3">
+                            <div class="card-gradient rounded-2xl p-4 border hover:border-blue-600/50 transition-all cursor-pointer hover:scale-105">
+                                <div class="flex items-center gap-4">
+                                    <span class="text-4xl">🚀</span>
+                                    <h4 class="text-lg font-semibold text-gray-100">Tech Startup A</h4>
+                                </div>
+                            </div>
+                            <div class="card-gradient rounded-2xl p-4 border hover:border-blue-600/50 transition-all cursor-pointer hover:scale-105">
+                                <div class="flex items-center gap-4">
+                                    <span class="text-4xl">🎨</span>
+                                    <h4 class="text-lg font-semibold text-gray-100">Design Agency B</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Testimonials -->
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-100 mb-4">⭐ Testimonials</h3>
+                        <div class="space-y-3">
+                            <div class="card-gradient rounded-2xl p-4 border hover:border-blue-600/50 transition-all">
+                                <p class="text-gray-100 italic mb-2">"MIRRO transformed our brand identity perfectly!"</p>
+                                <p class="text-sm text-blue-400 font-medium">👔 CEO, TechCorp</p>
+                            </div>
+                            <div class="card-gradient rounded-2xl p-4 border hover:border-blue-600/50 transition-all">
+                                <p class="text-gray-100 italic mb-2">"The design quality is exceptional and timely."</p>
+                                <p class="text-sm text-blue-400 font-medium">🎯 Manager, Design Co</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SOCIAL TAB -->
+                <div id="socialTab" class="tab-content space-y-6 pt-8">
+                    <h2 class="text-3xl font-bold gradient-text">📱 Connect With Us</h2>
+                    <a href="https://instagram.com/mirro_studio" target="_blank" class="w-full py-4 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-500 text-white font-semibold flex items-center justify-center gap-3 transition-all hover:shadow-lg">
+                        <span class="text-2xl">📸</span> Instagram
+                    </a>
+                    <a href="https://t.me/mirro_channel" target="_blank" class="w-full py-4 rounded-2xl bg-gradient-to-r from-blue-600 to-blue-400 text-white font-semibold flex items-center justify-center gap-3 transition-all hover:shadow-lg">
+                        <span class="text-2xl">📢</span> Telegram Channel
+                    </a>
+                    <a href="https://t.me/mirro_group" target="_blank" class="w-full py-4 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-500 text-white font-semibold flex items-center justify-center gap-3 transition-all hover:shadow-lg">
+                        <span class="text-2xl">👥</span> Telegram Group
+                    </a>
+                </div>
+
+                <!-- CLOCK TAB -->
+                <div id="clockTab" class="tab-content space-y-6 pt-8">
+                    <h2 class="text-3xl font-bold gradient-text">🌍 Global Time Zones</h2>
+                    
+                    <!-- Main Clock -->
+                    <div class="card-gradient rounded-2xl p-8 border">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-2">
+                                <span class="text-2xl">🇬🇧</span>
+                                <div>
+                                    <h3 class="text-sm font-semibold text-gray-200">London (UTC)</h3>
+                                </div>
+                            </div>
+                            <span class="text-xs px-2 py-1 rounded-full bg-blue-600/30 text-blue-400 font-mono">UTC±0</span>
+                        </div>
+                        <div class="text-6xl font-bold gradient-text text-center time-display">
+                            <span id="mainTime">00:00:00</span>
+                        </div>
+                    </div>
+
+                    <!-- Other Zones -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="card-gradient rounded-2xl p-6 border">
+                            <div class="flex items-center gap-2 mb-4">
+                                <span class="text-2xl">🇺🇸</span>
+                                <div>
+                                    <h3 class="text-sm font-semibold text-gray-200">New York (EST)</h3>
+                                </div>
+                            </div>
+                            <div class="text-4xl font-bold gradient-text text-center time-display">
+                                <span id="estTime">00:00:00</span>
+                            </div>
+                        </div>
+                        <div class="card-gradient rounded-2xl p-6 border">
+                            <div class="flex items-center gap-2 mb-4">
+                                <span class="text-2xl">🇯🇵</span>
+                                <div>
+                                    <h3 class="text-sm font-semibold text-gray-200">Tokyo (JST)</h3>
+                                </div>
+                            </div>
+                            <div class="text-4xl font-bold gradient-text text-center time-display">
+                                <span id="jstTime">00:00:00</span>
+                            </div>
+                        </div>
+                        <div class="card-gradient rounded-2xl p-6 border">
+                            <div class="flex items-center gap-2 mb-4">
+                                <span class="text-2xl">🇮🇳</span>
+                                <div>
+                                    <h3 class="text-sm font-semibold text-gray-200">Delhi (IST)</h3>
+                                </div>
+                            </div>
+                            <div class="text-4xl font-bold gradient-text text-center time-display">
+                                <span id="istTime">00:00:00</span>
+                            </div>
+                        </div>
+                        <div class="card-gradient rounded-2xl p-6 border">
+                            <div class="flex items-center gap-2 mb-4">
+                                <span class="text-2xl">🇦🇺</span>
+                                <div>
+                                    <h3 class="text-sm font-semibold text-gray-200">Sydney (AEST)</h3>
+                                </div>
+                            </div>
+                            <div class="text-4xl font-bold gradient-text text-center time-display">
+                                <span id="aestTime">00:00:00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div id="bottomNav" class="fixed bottom-0 inset-x-0 bg-gradient-to-t from-slate-950 via-slate-900 to-transparent border-t border-blue-600/20 backdrop-blur-xl" style="display: none;">
+            <div class="flex justify-around items-center px-2 py-3 max-w-md mx-auto w-full">
+                <button onclick="switchTab('homeTab')" class="tab-btn flex flex-col items-center gap-1 px-3 py-2 rounded-lg text-blue-600 active" data-tab="homeTab">
+                    <span class="text-xl">🏠</span>
+                    <span class="text-xs font-medium">Home</span>
+                </button>
+                <button onclick="switchTab('portfolioTab')" class="tab-btn flex flex-col items-center gap-1 px-3 py-2 rounded-lg text-gray-400 hover:text-gray-200" data-tab="portfolioTab">
+                    <span class="text-xl">🎨</span>
+                    <span class="text-xs font-medium">Portfolio</span>
+                </button>
+                <button onclick="switchTab('orderTab')" class="tab-btn flex flex-col items-center gap-1 px-3 py-2 rounded-lg text-gray-400 hover:text-gray-200" data-tab="orderTab">
+                    <span class="text-xl">📝</span>
+                    <span class="text-xs font-medium">Order</span>
+                </button>
+                <button onclick="switchTab('collaborationsTab')" class="tab-btn flex flex-col items-center gap-1 px-3 py-2 rounded-lg text-gray-400 hover:text-gray-200" data-tab="collaborationsTab">
+                    <span class="text-xl">🤝</span>
+                    <span class="text-xs font-medium">Partners</span>
+                </button>
+                <button onclick="switchTab('socialTab')" class="tab-btn flex flex-col items-center gap-1 px-3 py-2 rounded-lg text-gray-400 hover:text-gray-200" data-tab="socialTab">
+                    <span class="text-xl">📱</span>
+                    <span class="text-xs font-medium">Social</span>
+                </button>
+                <button onclick="switchTab('clockTab')" class="tab-btn flex flex-col items-center gap-1 px-3 py-2 rounded-lg text-gray-400 hover:text-gray-200" data-tab="clockTab">
+                    <span class="text-xl">🌍</span>
+                    <span class="text-xs font-medium">Clocks</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global State
+        let currentStep = 1;
+        let currentLanguage = 'en';
+        let formData = {
+            projectType: '',
+            description: '',
+            links: '',
+            style: '',
+            budget: '',
+            deadline: '',
+            priority: 'medium'
+        };
+
+        // Initialize
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('splashScreen').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'block';
+                document.getElementById('bottomNav').style.display = 'block';
+                updateClock();
+                setInterval(updateClock, 1000);
+            }, 3000);
+        });
+
+        // Tab Navigation
+        function switchTab(tabId) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('text-blue-600', 'bg-blue-600/10');
+                btn.classList.add('text-gray-400');
+            });
+
+            // Show selected tab
+            document.getElementById(tabId).classList.add('active');
+            event.target.closest('.tab-btn').classList.remove('text-gray-400');
+            event.target.closest('.tab-btn').classList.add('text-blue-600', 'bg-blue-600/10');
+        }
+
+        // Order Wizard
+        function nextStep() {
+            if (currentStep === 1) formData.projectType = document.querySelector('[data-step="projectType"]')?.textContent || '';
+            if (currentStep === 2) formData.description = document.getElementById('description').value;
+            if (currentStep === 3) formData.links = document.getElementById('links').value;
+            if (currentStep === 4) formData.style = document.querySelector('[data-step="style"]')?.textContent || '';
+            if (currentStep === 5) {
+                formData.budget = document.getElementById('budget').value;
+                formData.deadline = document.getElementById('deadline').value;
+                formData.priority = document.getElementById('priority').value;
+            }
+
+            if (currentStep < 6) {
+                currentStep++;
+                updateStep();
+            } else {
+                submitBrief();
+            }
+        }
+
+        function previousStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateStep();
+            }
+        }
+
+        function updateStep() {
+            // Hide all steps
+            document.querySelectorAll('.step-content').forEach(step => step.style.display = 'none');
+            
+            // Show current step
+            document.getElementById('step' + currentStep).style.display = 'block';
+            
+            // Update progress
+            for (let i = 1; i <= 6; i++) {
+                const prog = document.getElementById('prog' + i);
+                if (i <= currentStep) {
+                    prog.className = 'h-1 flex-1 rounded-full bg-gradient-to-r from-blue-600 to-yellow-500';
+                } else {
+                    prog.className = 'h-1 flex-1 rounded-full bg-gray-700';
+                }
+            }
+
+            // Update buttons
+            document.getElementById('backBtn').style.display = currentStep > 1 ? 'block' : 'none';
+            document.getElementById('nextBtn').textContent = currentStep === 6 ? '✓ Submit' : 'Next →';
+
+            // Update review
+            if (currentStep === 6) {
+                document.getElementById('reviewType').textContent = formData.projectType || '-';
+                document.getElementById('reviewDesc').textContent = (formData.description?.substring(0, 30) + '...') || '-';
+                document.getElementById('reviewStyle').textContent = formData.style || '-';
+                document.getElementById('reviewBudget').textContent = formData.budget || '-';
+                document.getElementById('reviewDeadline').textContent = formData.deadline || '-';
+            }
+        }
+
+        function selectStep(type, element) {
+            document.querySelectorAll(`[data-step="${type}"]`).forEach(el => {
+                el.classList.remove('bg-blue-600', 'text-white');
+                el.classList.add('bg-gray-800', 'text-gray-200');
+            });
+            
+            element.classList.remove('bg-gray-800', 'text-gray-200');
+            element.classList.add('bg-blue-600', 'text-white');
+            element.dataset.step = type;
+            formData[type] = element.dataset.value;
+        }
+
+        function submitBrief() {
+            const brief = `
+📋 PROJECT BRIEF FROM MIRRO APP
+
+🎯 Project Type: ${formData.projectType}
+📝 Description: ${formData.description}
+🔗 References: ${formData.links}
+🎨 Style Preference: ${formData.style}
+💰 Budget: ${formData.budget}
+📅 Deadline: ${formData.deadline}
+⚡ Priority: ${formData.priority}
+
+Generated: ${new Date().toLocaleString()}
+            `.trim();
+
+            // Copy to clipboard
+            navigator.clipboard.writeText(brief);
+            alert('✅ Brief copied! Share with @MirroSupport on Telegram');
+            
+            // Reset
+            currentStep = 1;
+            updateStep();
+        }
+
+        // Language Toggle
+        function toggleLanguage() {
+            currentLanguage = currentLanguage === 'en' ? 'fa' : 'en';
+            document.documentElement.dir = currentLanguage === 'fa' ? 'rtl' : 'ltr';
+            document.getElementById('langBtn').textContent = currentLanguage === 'en' ? 'Switch to Persian' : 'Switch to English';
+        }
+
+        // Clock Update
+        function updateClock() {
+            const now = new Date();
+            
+            // UTC
+            const utc = now.toLocaleTimeString('en-US', { hour12: false, timeZone: 'UTC' });
+            document.getElementById('mainTime').textContent = utc;
+            
+            // EST (UTC-5)
+            const est = now.toLocaleTimeString('en-US', { hour12: false, timeZone: 'America/New_York' });
+            document.getElementById('estTime').textContent = est;
+            
+            // JST (UTC+9)
+            const jst = now.toLocaleTimeString('en-US', { hour12: false, timeZone: 'Asia/Tokyo' });
+            document.getElementById('jstTime').textContent = jst;
+            
+            // IST (UTC+5:30)
+            const ist = now.toLocaleTimeString('en-US', { hour12: false, timeZone: 'Asia/Kolkata' });
+            document.getElementById('istTime').textContent = ist;
+            
+            // AEST (UTC+10)
+            const aest = now.toLocaleTimeString('en-US', { hour12: false, timeZone: 'Australia/Sydney' });
+            document.getElementById('aestTime').textContent = aest;
+        }
+
+        // Telegram Web App
+        if (typeof Telegram !== 'undefined' && Telegram.WebApp) {
+            Telegram.WebApp.ready();
+            Telegram.WebApp.expand();
+        }
+    </script>
+</body>
+</html>
